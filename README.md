@@ -189,3 +189,28 @@ Please refer to our [Tool Calling Guide](https://huggingface.co/MiniMaxAI/MiniMa
 # Contact Us
 
 Contact us at [model@minimax.io](mailto:model@minimax.io) | [WeChat](https://github.com/MiniMax-AI/MiniMax-AI.github.io/blob/main/images/wechat-qrcode.jpeg).
+
+## Caching Patterns
+
+### Cache-Aside (recommended)
+```java
+public Item getItem(Long id) {
+    Item cached = cache.get("item:" + id);
+    if (cached != null) return cached;
+
+    Item fromDB = itemRepo.findById(id).orElseThrow();
+    cache.put("item:" + id, fromDB, Duration.ofMinutes(5));
+    return fromDB;
+}
+```
+
+### Write-Through
+Write to DB, then update cache synchronously. Good when reads far exceed writes.
+
+### Write-Behind
+Write to cache only, async flush to DB. Fastest but risk of data loss on crash.
+
+### Which for MiniMax-M2?
+- **Hot config**: Write-through (changes must be immediate)
+- **List results**: Cache-aside with 5min TTL + event-driven invalidation
+- **Counts/aggregations**: Write-behind with scheduled flush
