@@ -214,3 +214,10 @@ Write to cache only, async flush to DB. Fastest but risk of data loss on crash.
 - **Hot config**: Write-through (changes must be immediate)
 - **List results**: Cache-aside with 5min TTL + event-driven invalidation
 - **Counts/aggregations**: Write-behind with scheduled flush
+
+
+## 🧰 Script Collection
+Each script is independent. No unified guarantee.
+Read source code before running.
+## 📄 License
+MIT
